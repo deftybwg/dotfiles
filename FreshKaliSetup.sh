@@ -136,6 +136,54 @@ ln -sfn "$HOME/dotfiles/init.lua" \
 ln -sfn "$HOME/dotfiles/lazy-lock.json" \
     "$HOME/.config/nvim/lazy-lock.json"
 
+bash
+# ============================================================
+# JETBRAINS MONO NERD FONT
+# Required for Yazi file icons and terminal glyphs
+# ============================================================
+
+echo ""
+echo "[+] Installing JetBrainsMono Nerd Font..."
+
+FONT_DIR="$HOME/.local/share/fonts"
+FONT_ARCHIVE="/tmp/JetBrainsMono.tar.xz"
+
+# Create fonts directory
+mkdir -p "$FONT_DIR"
+
+# Download Nerd Font
+if command -v wget >/dev/null 2>&1; then
+    wget -q --show-progress \
+        https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz \
+        -O "$FONT_ARCHIVE"
+else
+    echo "[!] wget is not installed."
+    exit 1
+fi
+
+# Extract font files
+if [ -s "$FONT_ARCHIVE" ]; then
+    tar -xf "$FONT_ARCHIVE" -C "$FONT_DIR"
+    rm -f "$FONT_ARCHIVE"
+else
+    echo "[!] Font download failed."
+    exit 1
+fi
+
+# Refresh font cache
+fc-cache -f "$FONT_DIR"
+
+# Verify installation
+if fc-match "JetBrainsMono Nerd Font" | grep -qi "JetBrains"; then
+    echo "[+] JetBrainsMono Nerd Font installed successfully!"
+else
+    echo "[!] Font installation could not be verified."
+fi
+
+echo "[+] Nerd Font installation complete."
+echo "[!] Set your terminal font to JetBrainsMono Nerd Font."
+echo ""
+
 echo "[+] Setup mostly complete!"
 echo "[!] Log out and back in for Docker group permissions."
 echo "[!] BloodHound CE should be available at http://127.0.0.1:8080"
