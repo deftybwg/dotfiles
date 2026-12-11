@@ -94,3 +94,48 @@ echo "    sudo docker-compose -f \"$BH_DIR/docker-compose.yml\" logs"
 # sh /tmp/fcc-install.sh
 
 ## Dotfiles
+
+echo "[+] Setting up dotfiles..."
+
+if [ -d "$HOME/dotfiles/.git" ]; then
+    git -C "$HOME/dotfiles" pull --ff-only
+else
+    git clone https://github.com/deftybwg/dotfiles.git "$HOME/dotfiles"
+fi
+
+cd "$HOME/dotfiles"
+
+## Backup existing configurations
+
+backup_config() {
+    local target="$1"
+
+    if [ -e "$target" ] && [ ! -L "$target" ]; then
+        mv "$target" "${target}.bak"
+    fi
+}
+
+backup_config "$HOME/.zshrc"
+backup_config "$HOME/.tmux.conf"
+backup_config "$HOME/.config/nvim/init.lua"
+backup_config "$HOME/.config/nvim/lazy-lock.json"
+
+## Create symlinks
+
+mkdir -p "$HOME/.config/nvim"
+
+ln -sfn "$HOME/dotfiles/.zshrc" \
+    "$HOME/.zshrc"
+
+ln -sfn "$HOME/dotfiles/.tmux.conf" \
+    "$HOME/.tmux.conf"
+
+ln -sfn "$HOME/dotfiles/init.lua" \
+    "$HOME/.config/nvim/init.lua"
+
+ln -sfn "$HOME/dotfiles/lazy-lock.json" \
+    "$HOME/.config/nvim/lazy-lock.json"
+
+echo "[+] Setup mostly complete!"
+echo "[!] Log out and back in for Docker group permissions."
+echo "[!] BloodHound CE should be available at http://127.0.0.1:8080"
