@@ -55,7 +55,8 @@ sudo apt install -y \
     gdb-multiarch \
     strace \
     ltrace \
-    binutils
+    binutils \
+    seclists
 
 ## BloodHound Community Edition
 
